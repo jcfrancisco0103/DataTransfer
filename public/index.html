@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Transfer Storage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-left">
+                <i class="fas fa-hard-drive"></i>
+                <h1>Data Transfer Storage</h1>
+            </div>
+            <div class="header-right">
+                <div class="breadcrumb">
+                    <span class="breadcrumb-item" data-path="">
+                        <i class="fas fa-home"></i> Home
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <button class="btn btn-primary" id="uploadBtn"><i class="fas fa-upload"></i> Upload Files</button>
+                <button class="btn" id="createFolderBtn"><i class="fas fa-folder-plus"></i> New Folder</button>
+                <button class="btn" id="createFileBtn"><i class="fas fa-file-circle-plus"></i> New File</button>
+                <button class="btn btn-compress" id="compressBtn" disabled><i class="fas fa-file-archive"></i> Compress Selected</button>
+                <button class="btn" id="copyBtn" disabled><i class="fas fa-copy"></i> Copy</button>
+                <button class="btn" id="cutBtn" disabled><i class="fas fa-cut"></i> Cut</button>
+                <button class="btn" id="pasteBtn" disabled><i class="fas fa-paste"></i> Paste</button>
+            </div>
+            <div class="toolbar-right">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search files...">
+                </div>
+                <div class="view-toggle">
+                    <button class="view-btn active" data-view="grid"><i class="fas fa-th"></i></button>
+                    <button class="view-btn" data-view="list"><i class="fas fa-list"></i></button>
+                </div>
+                <button class="btn btn-root" id="scopeToggleBtn"><i class="fas fa-shield-alt"></i> Root Access: Off</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-zone-content">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drop files here to upload</h3>
+                    <p>or click Upload to browse files</p>
+                    <p class="drop-zone-info">Supports large files with chunked upload</p>
+                </div>
+            </div>
+
+            <div class="file-list-container">
+                <div class="file-list-header">
+                    <div class="select-all-container">
+                        <input type="checkbox" id="selectAll">
+                        <label for="selectAll">Select All</label>
+                    </div>
+                    <div class="file-count">
+                        <span id="fileCount">0 items</span>
+                        <span class="selected-count" id="selectedCount"></span>
+                    </div>
+                </div>
+                <div class="file-list" id="fileList"></div>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="fileInput" multiple style="display:none">
+
+    <div class="modal" id="fileInfoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-info-circle"></i> File Information</h2>
+                <button class="close-modal" data-modal="fileInfoModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="fileInfoBody"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="createFolderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-folder-plus"></i> Create New Folder</h2>
+                <button class="close-modal" data-modal="createFolderModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="folderName">Folder Name</label>
+                    <input type="text" id="folderName" class="input" placeholder="Enter folder name">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn" data-modal="createFolderModal">Cancel</button>
+                    <button class="btn btn-primary" id="confirmCreateFolder">Create</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="createFileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-circle-plus"></i> Create New File</h2>
+                <button class="close-modal" data-modal="createFileModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="fileName">File Name</label>
+                    <input type="text" id="fileName" class="input" placeholder="Enter file name">
+                </div>
+                <div class="form-group">
+                    <label for="fileContent">Content (optional)</label>
+                    <textarea id="fileContent" class="textarea" placeholder="Enter file content..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn" data-modal="createFileModal">Cancel</button>
+                    <button class="btn btn-primary" id="confirmCreateFile">Create</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="compressModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-archive"></i> Compress Files</h2>
+                <button class="close-modal" data-modal="compressModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="archiveName">Archive Name</label>
+                    <input type="text" id="archiveName" class="input" placeholder="Enter archive name">
+                </div>
+                <div class="selected-files-list" id="selectedFilesList"></div>
+                <div class="modal-actions">
+                    <button class="btn" data-modal="compressModal">Cancel</button>
+                    <button class="btn btn-primary" id="confirmCompress">Compress</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="editFileModal">
+        <div class="modal-content file-editor">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> Edit File: <span id="editFileName"></span></h2>
+                <button class="close-modal" data-modal="editFileModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <textarea id="fileEditor" class="textarea" style="height: 500px; font-family: monospace;"></textarea>
+                <div class="modal-actions">
+                    <button class="btn" data-modal="editFileModal">Cancel</button>
+                    <button class="btn btn-primary" id="saveFileBtn">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="renameModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-signature"></i> Rename</h2>
+                <button class="close-modal" data-modal="renameModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newFileName">New Name</label>
+                    <input type="text" id="newFileName" class="input" placeholder="Enter new name">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn" data-modal="renameModal">Cancel</button>
+                    <button class="btn btn-primary" id="confirmRename">Rename</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="imageViewerModal">
+        <div class="modal-content image-viewer">
+            <div class="modal-header">
+                <h2><i class="fas fa-image"></i> <span id="imageViewerTitle"></span></h2>
+                <button class="close-modal" data-modal="imageViewerModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <img id="imageViewerImg" src="" alt="Image" style="max-width:100%; max-height:70vh; display:block; margin:0 auto;">
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="mediaPlayerModal">
+        <div class="modal-content media-player">
+            <div class="modal-header">
+                <h2><i class="fas fa-play-circle"></i> <span id="mediaPlayerTitle"></span></h2>
+                <button class="close-modal" data-modal="mediaPlayerModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <video id="mediaPlayerVideo" controls style="width:100%; max-height:60vh; display:none;">
+                    Your browser does not support the video tag.
+                </video>
+                <audio id="mediaPlayerAudio" controls style="width:100%; display:none;">
+                    Your browser does not support the audio tag.
+                </audio>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <div class="progress-bar-container" id="progressContainer">
+        <div class="progress-bar-list" id="progressBarList"></div>
+    </div>
+
+    <div class="notification" id="notification">
+        <div class="notification-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="notificationMessage"></span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
